@@ -73,4 +73,15 @@ return [
      |--------------------------------------------------------------------------
      */
     'auth_provider' => 'users',
+    /*
+    |--------------------------------------------------------------------------
+    | Social client ids
+    |--------------------------------------------------------------------------
+    |
+    | Social login only accepts Google and Facebook tokens that were issued for
+    | services.{provider}.client_id. List other client ids of yours here, such
+    | as the ones of your mobile apps: ['google' => ['ios-id', 'android-id']]
+    |
+    */
+    'social_client_ids' => [],
 ];

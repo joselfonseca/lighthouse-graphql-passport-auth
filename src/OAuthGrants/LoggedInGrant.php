@@ -17,6 +17,13 @@ use Psr\Http\Message\ServerRequestInterface;
 
 class LoggedInGrant extends AbstractGrant
 {
+    /**
+     * The client of the current request.
+     *
+     * @var ClientEntityInterface|null
+     */
+    protected $client;
+
     public function __construct(UserRepositoryInterface $userRepository, RefreshTokenRepositoryInterface $refreshTokenRepository)
     {
         $this->setUserRepository($userRepository);
@@ -30,7 +37,7 @@ class LoggedInGrant extends AbstractGrant
     public function respondToAccessTokenRequest(ServerRequestInterface $request, ResponseTypeInterface $responseType, DateInterval $accessTokenTTL): ResponseTypeInterface
     {
         // Validate request
-        $client = $this->validateClient($request);
+        $client = $this->client = $this->validateClient($request);
         $scopes = $this->validateScopes($this->getRequestParameter('scope', $request, $this->defaultScope));
         $user = $this->validateUser($request);
         // Finalize the requested scopes
@@ -90,7 +97,7 @@ class LoggedInGrant extends AbstractGrant
     }
 
     /**
-     * Retrieve user by request.
+     * Retrieve user by request, from the provider the client belongs to.
      *
      * @param  Request  $request
      * @return null|User
@@ -99,13 +106,18 @@ class LoggedInGrant extends AbstractGrant
      */
     protected function getUserEntityByRequest(Request $request): ?User
     {
-        if (is_null($model = config('auth.providers.users.model'))) {
+        $provider = $this->client?->provider ?: 'users';
+        if (is_null($model = config("auth.providers.{$provider}.model"))) {
             throw OAuthServerException::serverError('Unable to determine user model from configuration.');
         }
         if (method_exists($model, 'byLoggedInUser')) {
             $user = (new $model())->byLoggedInUser($request);
         } else {
             throw OAuthServerException::serverError('Unable to find byLoggedInUser method on user model.');
+        }
+
+        if ($this->client?->provider && ! $user instanceof $model) {
+            return null;
         }
 
         return ($user) ? new User((string) $user->getKey()) : null;

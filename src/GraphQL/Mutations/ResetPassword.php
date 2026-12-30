@@ -14,6 +14,8 @@ use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
  */
 class ResetPassword
 {
+    use RevokesTokens;
+
     /**
      * @param  $rootValue
      * @param  array  $args
@@ -52,6 +54,7 @@ class ResetPassword
         $user->password = Hash::make($password);
 
         $user->save();
+        $this->revokeTokens($user);
 
         event(new PasswordReset($user));
     }

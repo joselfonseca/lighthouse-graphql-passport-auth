@@ -3,6 +3,7 @@
 namespace Joselfonseca\LighthouseGraphQLPassport\Tests\Integration\Passport13;
 
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Joselfonseca\LighthouseGraphQLPassport\Models\SocialProvider;
 use Joselfonseca\LighthouseGraphQLPassport\Tests\TestCase;
 use Joselfonseca\LighthouseGraphQLPassport\Tests\User;
@@ -79,6 +80,7 @@ class ClientGrantTypesTest extends TestCase
 
     public function test_a_password_grant_client_may_use_the_social_grant()
     {
+        Http::fake(['api.github.com/*' => Http::response()]);
         $this->createClient();
         $provider = factory(SocialProvider::class)->create();
 

@@ -96,4 +96,31 @@ class ResetPasswordTest extends TestCase
         $this->assertArrayHasKey('errors', $responseBody);
         $this->assertEquals('An error has occurred while resetting the password', $responseBody['errors'][0]['message']);
     }
+
+    public function test_it_revokes_the_tokens_of_the_user(): void
+    {
+        $this->createClient();
+        $user = factory(User::class)->create();
+        $tokens = $this->login($user->email, '123456789qq');
+        $other = factory(User::class)->create(['email' => 'other@example.com']);
+        $this->login($other->email, '123456789qq');
+
+        $this->postGraphQL([
+            'query' => 'mutation {
+                updateForgottenPassword(input: {
+                    email: "'.$user->email.'"
+                    token: "'.Password::createToken($user).'"
+                    password: "test1234"
+                    password_confirmation: "test1234"
+                }) {
+                    status
+                }
+            }',
+        ])->assertJsonPath('data.updateForgottenPassword.status', 'PASSWORD_UPDATED');
+
+        $this->assertSame(0, $user->tokens()->where('revoked', false)->count());
+        $this->assertSame(1, $other->tokens()->where('revoked', false)->count());
+        $this->refreshToken($tokens['refresh_token'])
+            ->assertJsonPath('errors.0.message', 'Authentication exception');
+    }
 }

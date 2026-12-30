@@ -13,6 +13,8 @@ use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
  */
 class UpdatePassword
 {
+    use RevokesTokens;
+
     /**
      * @param  $rootValue
      * @param  array  $args
@@ -30,6 +32,8 @@ class UpdatePassword
         }
         $user->password = Hash::make($args['password']);
         $user->save();
+        // Keep the session that changed the password.
+        $this->revokeTokens($user, $user->token()->oauth_access_token_id ?? null);
         event(new PasswordUpdated($user));
 
         return [

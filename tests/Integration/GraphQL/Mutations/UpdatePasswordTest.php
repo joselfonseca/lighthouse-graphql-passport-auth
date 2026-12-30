@@ -103,4 +103,30 @@ class UpdatePasswordTest extends TestCase
         $this->assertEquals('Validation Exception', $responseBody['errors'][0]['message']);
         $this->assertEquals('Current password is incorrect', $responseBody['errors'][0]['extensions']['errors']['password']);
     }
+
+    public function test_it_revokes_every_token_except_the_current_one()
+    {
+        $this->createClient();
+        $user = factory(User::class)->create();
+        $current = $this->login($user->email, '123456789qq');
+        $other = $this->login($user->email, '123456789qq');
+
+        $this->postGraphQL([
+            'query' => 'mutation {
+                updatePassword(input: {
+                    old_password: "123456789qq",
+                    password: "newPassword123",
+                    password_confirmation: "newPassword123"
+                }) {
+                    status
+                }
+            }',
+        ], ['Authorization' => 'Bearer '.$current['access_token']])
+            ->assertJsonPath('data.updatePassword.status', 'PASSWORD_UPDATED');
+
+        $this->assertSame(1, $user->tokens()->where('revoked', false)->count());
+        $this->refreshToken($other['refresh_token'])
+            ->assertJsonPath('errors.0.message', 'Authentication exception');
+        $this->assertNotNull($this->refreshToken($current['refresh_token'])->json('data.refreshToken.access_token'));
+    }
 }

@@ -4,6 +4,7 @@ namespace Joselfonseca\LighthouseGraphQLPassport\GraphQL\Mutations;
 
 use GraphQL\Type\Definition\ResolveInfo;
 use Illuminate\Auth\Events\Verified;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -26,14 +27,7 @@ class VerifyEmail extends BaseAuthResolver
      */
     public function resolve($rootValue, array $args, ?GraphQLContext $context = null, ?ResolveInfo $resolveInfo = null)
     {
-        $decodedToken = json_decode(base64_decode($args['token']));
-        $expiration = decrypt($decodedToken->expiration);
-        $email = decrypt($decodedToken->hash);
-        if (Carbon::parse($expiration) < now()) {
-            throw new ValidationException([
-                'token' => __('The token is invalid'),
-            ], 'Validation Error');
-        }
+        $email = $this->getEmailFromToken($args['token']);
         $model = $this->makeAuthModelInstance();
 
         try {
@@ -46,9 +40,42 @@ class VerifyEmail extends BaseAuthResolver
 
             return $tokens;
         } catch (ModelNotFoundException $e) {
-            throw new ValidationException([
-                'token' => __('The token is invalid'),
-            ], 'Validation Error');
+            throw $this->invalidToken();
         }
+    }
+
+    /**
+     * @param  string  $token
+     * @return string
+     *
+     * @throws ValidationException
+     */
+    protected function getEmailFromToken(string $token): string
+    {
+        $decodedToken = json_decode(base64_decode($token), true);
+
+        try {
+            $email = decrypt($decodedToken['hash'] ?? '');
+            $expiration = decrypt($decodedToken['expiration'] ?? '');
+        } catch (DecryptException $e) {
+            throw $this->invalidToken();
+        }
+
+        if (
+            ! is_array($expiration)
+            || $expiration['email'] !== $email
+            || Carbon::parse($expiration['expires_at']) < now()
+        ) {
+            throw $this->invalidToken();
+        }
+
+        return $email;
+    }
+
+    protected function invalidToken(): ValidationException
+    {
+        return new ValidationException([
+            'token' => __('The token is invalid'),
+        ], 'Validation Error');
     }
 }
