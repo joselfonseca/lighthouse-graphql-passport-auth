@@ -21,7 +21,6 @@ export default defineConfig({
 
     head: [
         ['link', { rel: 'icon', href: `${process.env.DOCS_BASE ?? '/'}favicon.ico` }],
-        ['script', { src: 'https://cdn.usefathom.com/script.js', 'data-site': 'HHUVZOQQ', 'data-spa': 'auto', defer: '' }],
     ],
 
     themeConfig: {
