@@ -2,7 +2,6 @@
 
 namespace Joselfonseca\LighthouseGraphQLPassport\Providers;
 
-use Illuminate\Support\Arr;
 use Illuminate\Support\ServiceProvider;
 use Joselfonseca\LighthouseGraphQLPassport\Contracts\AuthModelFactory as AuthModelFactoryContract;
 use Joselfonseca\LighthouseGraphQLPassport\Contracts\SocialTokenVerifier as SocialTokenVerifierContract;
@@ -15,6 +14,7 @@ use Laravel\Passport\Bridge\UserRepository;
 use Laravel\Passport\Passport;
 use League\OAuth2\Server\AuthorizationServer;
 use Nuwave\Lighthouse\Events\BuildSchemaString;
+use Nuwave\Lighthouse\Events\RegisterDirectiveNamespaces;
 
 /**
  * Class LighthouseGraphQLPassportServiceProvider.
@@ -42,15 +42,12 @@ class LighthouseGraphQLPassportServiceProvider extends ServiceProvider
         $this->extendAuthorizationServer();
         $this->registerConfig();
 
-        $lightHouseDirectives = Arr::wrap(config('lighthouse.namespaces.directives', []));
-        $authDirective = 'Nuwave\\Lighthouse\\Auth';
-
-        if (! in_array($authDirective, $lightHouseDirectives)) {
-            $lightHouseDirectives[] = $authDirective;
-            config()->set([
-                'lighthouse.namespaces.directives' => $lightHouseDirectives,
-            ]);
-        }
+        // Not added to the Lighthouse config: this provider can register before
+        // Lighthouse merges its defaults, and they would be lost.
+        app('events')->listen(
+            RegisterDirectiveNamespaces::class,
+            fn (): string => 'Nuwave\\Lighthouse\\Auth'
+        );
 
         app('events')->listen(
             BuildSchemaString::class,

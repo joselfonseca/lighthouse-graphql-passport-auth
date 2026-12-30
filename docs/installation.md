@@ -51,9 +51,9 @@ If your application has no `config/lighthouse.php`, publish it:
 php artisan vendor:publish --tag=lighthouse-config
 ```
 
-Without that file, Lighthouse can fail to find your models and report an error such as `Failed to find class User in namespaces []`.
+Up to version 12.0.0, Lighthouse cannot find your models without that file, and reports an error such as `Failed to find class User in namespaces []`.
 
-In the same file, set the guard that Lighthouse uses to read the access token:
+In the file, set the guard that Lighthouse uses to read the access token:
 
 ```php
 'guards' => ['api'],
