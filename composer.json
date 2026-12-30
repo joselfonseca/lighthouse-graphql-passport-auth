@@ -17,8 +17,8 @@
     ],
     "require": {
         "php": ">=8.2",
-        "nuwave/lighthouse": "^6.0",
-        "laravel/passport": "^13.0",
+        "nuwave/lighthouse": "^6.78.2",
+        "laravel/passport": "^13.7.1",
         "laravel/socialite": "^5.0",
         "lcobucci/jwt": "^5.0"
     },

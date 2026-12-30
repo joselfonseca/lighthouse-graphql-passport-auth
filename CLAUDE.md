@@ -26,7 +26,7 @@ make test-php84-stable  # in Docker, also php82, php83, php85; `make test-all` r
 ```
 
 - No services or `.env` are needed; tests run on Testbench's `testing` SQLite connection.
-- `composer.lock` is not committed. CI (`.github/workflows/run-tests.yml`) runs PHP 8.2 to 8.5 against Laravel 12 and 13 (13 needs PHP 8.3+), so code must work across all of them.
+- `composer.lock` is not committed. CI (`.github/workflows/run-tests.yml`) runs PHP 8.2 to 8.6 against Laravel 12 and 13 (12 supports up to PHP 8.5, 13 needs PHP 8.3+), plus `composer audit`, on every push and weekly, so code must work across all of them.
 - `check-style` already reports violations in files on `master`, and `fix-style` rewrites all of them. Keep unrelated style changes out of a pull request. CI does not run it; StyleCI (`.styleci.yml`, `laravel` preset) checks style separately.
 
 ## Architecture
