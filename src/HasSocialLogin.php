@@ -33,7 +33,8 @@ trait HasSocialLogin
                 $query->where('provider', Str::lower($request->get('provider')))->where('provider_id', $userData->getId());
             })->firstOrFail();
         } catch (ModelNotFoundException $e) {
-            $user = static::where('email', $userData->getEmail())->first();
+            $email = $userData->getEmail();
+            $user = $email ? static::where('email', $email)->first() : null;
             if (! $user) {
                 $user = static::create([
                     'name' => $userData->getName(),
@@ -45,7 +46,7 @@ trait HasSocialLogin
             }
             SocialProvider::create([
                 'user_id' => $user->id,
-                'provider' => $request->get('provider'),
+                'provider' => Str::lower($request->get('provider')),
                 'provider_id' => $userData->getId(),
             ]);
         }

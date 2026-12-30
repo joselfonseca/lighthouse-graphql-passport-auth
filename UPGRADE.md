@@ -1,5 +1,16 @@
 # Upgrade Guide
 
+## Upgrading To 11.0.1 From 11.0.0
+
+- `logout` revokes the refresh token as well as the access token.
+- Email verification links have a new token format. Links sent before the upgrade
+  stop working (they last 10 minutes). If the application overrides
+  `VerifyEmail::getToken()`, update it to match.
+- Token requests carry the address of the caller. Behind a load balancer, make
+  sure Laravel's `TrustProxies` middleware is configured.
+- `social_grant` and `logged_in_grant` read the user model from the provider of
+  the OAuth client when it has one, and from `users` otherwise.
+
 ## Upgrading To 11.0 From 10.x
 
 Version 11 exists to support Laravel Passport 13. Passport 13 changes a number

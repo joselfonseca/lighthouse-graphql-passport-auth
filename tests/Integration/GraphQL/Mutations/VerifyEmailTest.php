@@ -2,9 +2,9 @@
 
 namespace Joselfonseca\LighthouseGraphQLPassport\Tests\Integration\GraphQL\Mutations;
 
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
+use Joselfonseca\LighthouseGraphQLPassport\Notifications\VerifyEmail;
 use Joselfonseca\LighthouseGraphQLPassport\Tests\TestCase;
 use Joselfonseca\LighthouseGraphQLPassport\Tests\UserVerifyEmail;
 
@@ -21,11 +21,7 @@ class VerifyEmailTest extends TestCase
             'email' => 'jose@example.com',
             'password' => bcrypt('123456789'),
         ]);
-        $payload = base64_encode(json_encode([
-            'id' => $user->id,
-            'hash' => encrypt($user->getEmailForVerification()),
-            'expiration' => encrypt(Carbon::now()->addMinutes(10)->toIso8601String()),
-        ]));
+        $payload = $this->issueToken($user);
         $response = $this->postGraphQL([
             'query' => 'mutation {
                 verifyEmail(input: {
@@ -67,11 +63,7 @@ class VerifyEmailTest extends TestCase
             'email' => 'jose@example.com',
             'password' => bcrypt('123456789'),
         ]);
-        $payload = base64_encode(json_encode([
-            'id' => $user->id,
-            'hash' => encrypt($user->getEmailForVerification()),
-            'expiration' => encrypt(Carbon::now()->subMinutes(10)->toIso8601String()),
-        ]));
+        $payload = $this->travel(-20)->minutes(fn () => $this->issueToken($user));
         $response = $this->postGraphQL([
             'query' => 'mutation {
                 verifyEmail(input: {
@@ -92,5 +84,13 @@ class VerifyEmailTest extends TestCase
         $userUpdated = UserVerifyEmail::find($user->id);
         $this->assertNull($userUpdated->email_verified_at);
         Event::assertNotDispatched(\Illuminate\Auth\Events\Verified::class);
+    }
+
+    private function issueToken(UserVerifyEmail $user): string
+    {
+        $url = (new VerifyEmail())->toMail($user)->actionUrl;
+        parse_str(parse_url($url, PHP_URL_QUERY), $query);
+
+        return $query['token'];
     }
 }

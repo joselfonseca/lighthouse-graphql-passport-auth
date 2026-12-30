@@ -27,10 +27,15 @@ class VerifyEmail extends \Illuminate\Auth\Notifications\VerifyEmail
      */
     protected function getToken($notifiable)
     {
+        $email = $notifiable->getEmailForVerification();
+
         return base64_encode(json_encode([
             'id' => $notifiable->getKey(),
-            'hash' => encrypt($notifiable->getEmailForVerification()),
-            'expiration' => encrypt(Carbon::now()->addMinutes(10)->toIso8601String()),
+            'hash' => encrypt($email),
+            'expiration' => encrypt([
+                'email' => $email,
+                'expires_at' => Carbon::now()->addMinutes(10)->toIso8601String(),
+            ]),
         ]));
     }
 }
