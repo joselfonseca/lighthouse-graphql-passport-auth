@@ -43,6 +43,12 @@ jobs:
           extensions: curl, mbstring, pdo, sqlite, pdo_sqlite, iconv
           coverage: none
 
+      - name: Allow Laravel 11
+        # Laravel 11 no longer receives security fixes, so Composer refuses to
+        # install it. The tests still have to run against it.
+        if: matrix.laravel == '11.*'
+        run: composer config policy.advisories.block false
+
       - name: Install dependencies
         run: |
           composer require --no-update \
