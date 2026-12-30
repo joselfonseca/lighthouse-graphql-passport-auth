@@ -1,6 +1,12 @@
 name: "Run Tests - Current"
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  schedule:
+    # Dependencies are not locked, so new releases can break the package or
+    # carry new advisories without a commit here.
+    - cron: "0 6 * * 1"
 
 jobs:
   test:
@@ -9,7 +15,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        php: [8.2, 8.3, 8.4, 8.5]
+        php: [8.2, 8.3, 8.4, 8.5, 8.6]
         laravel: [12.*, 13.*]
         dependency-version: [prefer-stable]
         include:
@@ -21,6 +27,9 @@ jobs:
           # Laravel 13 requires PHP 8.3 or higher.
           - laravel: 13.*
             php: 8.2
+          # Laravel 12 supports PHP up to 8.5.
+          - laravel: 12.*
+            php: 8.6
 
     name: P${{ matrix.php }} - L${{ matrix.laravel }} - ${{ matrix.dependency-version }}
 
@@ -55,3 +64,25 @@ jobs:
 
       - name: Execute tests
         run: vendor/bin/phpunit
+
+  audit:
+
+    runs-on: ubuntu-22.04
+
+    name: Security advisories
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.5
+          coverage: none
+
+      - name: Install dependencies
+        run: composer update --prefer-stable --prefer-dist --no-interaction
+
+      - name: Check for security advisories
+        run: composer audit --abandoned=report
