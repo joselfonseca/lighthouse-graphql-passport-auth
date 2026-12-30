@@ -1,0 +1,80 @@
+name: "Documentation"
+
+on:
+  push:
+    branches: [master]
+    paths: &paths
+      - "docs/**"
+      - "graphql/auth.graphql"
+      - "UPGRADE.md"
+      - ".github/workflows/docs.yml"
+  pull_request:
+    paths: *paths
+  # Run it by hand after changing the custom domain, because that changes the
+  # base path of the site.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pages: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+
+      - name: Read the GitHub Pages settings
+        id: pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v6
+
+      - name: Build the site
+        working-directory: docs
+        run: |
+          npm ci
+          npm run build
+        env:
+          DOCS_BASE: ${{ steps.pages.outputs.base_path }}/
+
+      - name: Upload the site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/.vitepress/dist
+
+  deploy:
+
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -77,6 +77,21 @@ Resolvers get the user model from the `AuthModelFactory` contract, which applica
 - Factories use the `factory()` helper from `laravel/legacy-factories`, not class-based factories.
 - `tests/Integration/Passport13` covers behaviour specific to Passport 13 and `league/oauth2-server` 9.
 
+## Documentation site
+
+`docs/` is the source of https://lighthouse-php-auth.com, built with VitePress. `.github/workflows/docs.yml` publishes it to GitHub Pages on every push to `master` that changes it.
+
+```bash
+cd docs
+npm ci
+npm run dev      # local server
+npm run build    # also fails on links to pages that do not exist
+```
+
+- `graphql/auth.graphql` and `UPGRADE.md` are included in the site, so do not copy their content into a page.
+- `rewrites` in `docs/.vitepress/config.mts` keeps the addresses of the previous site. Add a new page there and to the `sidebar`. Link to pages with absolute paths, such as `/docs/usage/`.
+- `docs/` is left out of the Composer package by `.gitattributes`.
+
 ## Contributing rules
 
-From `CONTRIBUTING.md`: changes need tests, behaviour changes need documentation (`readme.md`, and `UPGRADE.md` for breaking changes), releases follow SemVer, and each pull request covers one feature.
+From `CONTRIBUTING.md`: changes need tests, behaviour changes need documentation (`docs/`, and `UPGRADE.md` for breaking changes), releases follow SemVer, and each pull request covers one feature.

@@ -13,7 +13,7 @@ You can see [this tutorial](https://lighthouse-php-auth.com/tutorials/getting-st
 
 ## Documentation
 
-Find the detailed documentation in [the documentation site](https://lighthouse-php-auth.com/)
+Find the detailed documentation in [the documentation site](https://lighthouse-php-auth.com/). Its source is in the [docs](docs) folder.
 
 ## Upgrading
 

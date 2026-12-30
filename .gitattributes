@@ -1,0 +1,2 @@
+# Keep the documentation site out of the Composer package.
+/docs export-ignore
