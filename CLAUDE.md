@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Laravel package (not an application) that adds authentication mutations to a [Lighthouse](https://lighthouse-php.com) GraphQL server, backed by Laravel Passport: login, refresh, logout, register, social login, email verification and password reset/update. The supported version ranges are in `composer.json`; version 11 supports Passport 13 only, see `UPGRADE.md`.
+A Laravel package (not an application) that adds authentication mutations to a [Lighthouse](https://lighthouse-php.com) GraphQL server, backed by Laravel Passport: login, refresh, logout, register, social login, email verification and password reset/update. The supported version ranges are in `composer.json`; versions 11 and 12 support Passport 13 only, see `UPGRADE.md`. `master` is version 12 and the `11.0` branch is version 11.
 
 ## Commands
 
