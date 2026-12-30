@@ -10,6 +10,50 @@ The following minimum versions have been raised:
 - Passport 13.7.1 and Lighthouse 6.78.2, because older versions have known
   vulnerabilities
 
+### Token Handling
+
+- `logout` revokes the refresh token as well as the access token.
+- Email verification links have a new token format. Links sent before the upgrade
+  stop working (they last 10 minutes). If the application overrides
+  `VerifyEmail::getToken()`, update it to match.
+- Token requests carry the address of the caller. Behind a load balancer, make
+  sure Laravel's `TrustProxies` middleware is configured.
+- `social_grant` and `logged_in_grant` read the user model from the provider of
+  the OAuth client when it has one, and from `users` otherwise.
+
+### Password Changes End Other Sessions
+
+`updateForgottenPassword` revokes every access and refresh token of the user.
+`updatePassword` does the same but keeps the token the request was made with.
+This includes personal access tokens.
+
+### Social Login Is Stricter
+
+- **Linking to an existing account.** When a user with the same email already
+  exists, `socialLogin` links the social account only if the provider verified
+  the email and the user has `email_verified_at` set. Otherwise it returns the
+  error `account_not_linked`. Accounts that are already linked keep working.
+  An application that does not verify emails has to set that column, or let
+  users link the account in another way.
+- **What counts as verified.** GitHub always does, and so does any provider that
+  returns `email_verified`, such as Google. Facebook does not report it. Override
+  `socialEmailIsVerified()` on the user model to change this.
+- **New users.** `email_verified_at` is only set when the provider verified the
+  email. It is now set even when it is not fillable, so the column must exist.
+- **Tokens of other applications.** Google, Facebook and GitHub tokens must have
+  been issued for the `client_id` in `config/services.php`. Otherwise the error is
+  `invalid_social_token`. If mobile apps use their own client ids, add them to
+  `social_client_ids` in `config/lighthouse-graphql-passport.php`. GitHub and
+  Facebook also need `client_secret`. Tokens of other providers are not checked:
+  bind `Contracts\SocialTokenVerifier` to add a check for them.
+
+### `forgotPassword` Always Returns `EMAIL_SENT`
+
+The answer no longer reveals whether the email belongs to a user, so an unknown
+email or a throttled request is not an error any more. `EmailNotSentException`
+has been removed. Queue the password reset notification as well, because sending
+it during the request makes the answer slower for emails that exist.
+
 ## Upgrading To 11.0 From 10.x
 
 Version 11 exists to support Laravel Passport 13. Passport 13 changes a number

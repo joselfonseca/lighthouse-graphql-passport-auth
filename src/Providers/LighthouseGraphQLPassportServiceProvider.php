@@ -5,9 +5,11 @@ namespace Joselfonseca\LighthouseGraphQLPassport\Providers;
 use Illuminate\Support\Arr;
 use Illuminate\Support\ServiceProvider;
 use Joselfonseca\LighthouseGraphQLPassport\Contracts\AuthModelFactory as AuthModelFactoryContract;
+use Joselfonseca\LighthouseGraphQLPassport\Contracts\SocialTokenVerifier as SocialTokenVerifierContract;
 use Joselfonseca\LighthouseGraphQLPassport\Factories\AuthModelFactory;
 use Joselfonseca\LighthouseGraphQLPassport\OAuthGrants\LoggedInGrant;
 use Joselfonseca\LighthouseGraphQLPassport\OAuthGrants\SocialGrant;
+use Joselfonseca\LighthouseGraphQLPassport\Social\SocialTokenVerifier;
 use Laravel\Passport\Bridge\RefreshTokenRepository;
 use Laravel\Passport\Bridge\UserRepository;
 use Laravel\Passport\Passport;
@@ -35,6 +37,7 @@ class LighthouseGraphQLPassportServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->singleton(AuthModelFactoryContract::class, AuthModelFactory::class);
+        $this->app->singleton(SocialTokenVerifierContract::class, SocialTokenVerifier::class);
 
         $this->extendAuthorizationServer();
         $this->registerConfig();

@@ -123,4 +123,31 @@ class TestCase extends Orchestra
     {
         return $this->postJson('graphql', $data, $headers);
     }
+
+    /**
+     * Log in through the mutation and return the tokens.
+     */
+    protected function login(string $username, string $password): array
+    {
+        return $this->postGraphQL([
+            'query' => 'mutation {
+                login(input: { username: "'.$username.'", password: "'.$password.'" }) {
+                    access_token
+                    refresh_token
+                }
+            }',
+        ])->json('data.login');
+    }
+
+    protected function refreshToken(string $refreshToken)
+    {
+        return $this->postGraphQL([
+            'query' => 'mutation {
+                refreshToken(input: { refresh_token: "'.$refreshToken.'" }) {
+                    access_token
+                    refresh_token
+                }
+            }',
+        ]);
+    }
 }

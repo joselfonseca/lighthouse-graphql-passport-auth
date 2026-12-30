@@ -40,29 +40,39 @@ class ForgotPasswordTest extends TestCase
         });
     }
 
-    public function test_it_throws_exception_if_email_not_sent()
+    public function test_it_answers_the_same_for_an_unknown_email()
     {
-        Mail::fake();
         Notification::fake();
         Event::fake([ForgotPasswordRequested::class]);
-        $this->createClient();
-        $response = $this->postGraphQL([
-            'query' => 'mutation {
-                forgotPassword(input: {
-                    email: "nonemail@example.com"
-                }) {
-                    status
-                    message
-                }
-            }',
+        factory(User::class)->create();
+
+        $known = $this->forgotPassword('jose@example.com')->json();
+        Event::assertDispatchedTimes(ForgotPasswordRequested::class, 1);
+        $unknown = $this->forgotPassword('nonemail@example.com')->json();
+
+        $this->assertSame('EMAIL_SENT', $known['data']['forgotPassword']['status']);
+        $this->assertSame($known, $unknown);
+        Notification::assertCount(1);
+        Event::assertDispatchedTimes(ForgotPasswordRequested::class, 1);
+    }
+
+    public function test_it_answers_the_same_when_the_broker_throttles_a_known_email()
+    {
+        Notification::fake();
+        factory(User::class)->create();
+
+        $first = $this->forgotPassword('jose@example.com')->json();
+        $second = $this->forgotPassword('jose@example.com')->json();
+
+        $this->assertSame('EMAIL_SENT', $first['data']['forgotPassword']['status']);
+        $this->assertSame($first, $second);
+        Notification::assertCount(1);
+    }
+
+    private function forgotPassword(string $email)
+    {
+        return $this->postGraphQL([
+            'query' => 'mutation { forgotPassword(input: { email: "'.$email.'" }) { status message } }',
         ]);
-        $responseBody = json_decode($response->getContent(), true);
-        $this->assertArrayHasKey('errors', $responseBody);
-        $this->assertArrayHasKey('message', $responseBody['errors'][0]);
-        $this->assertArrayHasKey('extensions', $responseBody['errors'][0]);
-        $this->assertEquals('Email not sent', $responseBody['errors'][0]['message']);
-        $this->assertStringStartsWith('We can\'t find a user with that ', $responseBody['errors'][0]['extensions']['reason']);
-        Notification::assertNothingSent();
-        Event::assertNotDispatched(ForgotPasswordRequested::class);
     }
 }

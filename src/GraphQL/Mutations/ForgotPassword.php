@@ -5,7 +5,6 @@ namespace Joselfonseca\LighthouseGraphQLPassport\GraphQL\Mutations;
 use GraphQL\Type\Definition\ResolveInfo;
 use Illuminate\Support\Facades\Password;
 use Joselfonseca\LighthouseGraphQLPassport\Events\ForgotPasswordRequested;
-use Joselfonseca\LighthouseGraphQLPassport\Exceptions\EmailNotSentException;
 use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
 
 class ForgotPassword
@@ -25,14 +24,14 @@ class ForgotPassword
 
         if ($response == Password::RESET_LINK_SENT) {
             event(new ForgotPasswordRequested($args['email']));
-
-            return [
-                'status' => 'EMAIL_SENT',
-                'message' => __($response),
-            ];
         }
 
-        throw new EmailNotSentException('Email not sent', __($response));
+        // The answer is always the same, because a different one would reveal
+        // whether the email belongs to a user.
+        return [
+            'status' => 'EMAIL_SENT',
+            'message' => __(Password::RESET_LINK_SENT),
+        ];
     }
 
     /**

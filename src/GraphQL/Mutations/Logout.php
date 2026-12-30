@@ -25,8 +25,10 @@ class Logout extends BaseAuthResolver
             throw new AuthenticationException('Not Authenticated', 'Not Authenticated');
         }
         $user = Auth::guard('api')->user();
-        // revoke user's token
-        Auth::guard('api')->user()->token()->revoke();
+        // revoke user's tokens
+        $token = $user->token();
+        $token->refreshToken?->revoke();
+        $token->revoke();
 
         event(new UserLoggedOut($user));
 

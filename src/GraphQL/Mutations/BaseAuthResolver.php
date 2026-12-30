@@ -42,6 +42,7 @@ class BaseAuthResolver
     {
         $request = Request::create('oauth/token', 'POST', $credentials, [], [], [
             'HTTP_Accept' => 'application/json',
+            'REMOTE_ADDR' => request()->ip() ?? '127.0.0.1',
         ]);
         $response = app()->handle($request);
         $decodedResponse = json_decode($response->getContent(), true);

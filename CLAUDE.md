@@ -57,13 +57,15 @@ Resolvers never create tokens directly. `BaseAuthResolver::buildCredentials()` a
 
 Both custom grants override `supportsGrantType()` to accept any client allowed to use the `password` grant, so applications do not have to list them in `oauth_clients.grant_types`.
 
+`byOAuthToken()` first asks `Contracts\SocialTokenVerifier` whether the provider issued the token for this application, which makes an HTTP request for Google, Facebook and GitHub. Tests of social login need `Http::fake()`.
+
 ### Error handling
 
 `makeRequest()` recognises bad credentials and bad refresh tokens by comparing the exact English messages from `league/oauth2-server`, and turns them into `Authentication exception` / `Incorrect username or password`. A change of wording upstream silently changes what API consumers receive. Exceptions in `src/Exceptions` implement `ClientAware` and `ProvidesExtensions`, so their details appear under `extensions` in the GraphQL error.
 
 ### User model resolution
 
-Resolvers get the user model from the `AuthModelFactory` contract, which applications can rebind. It reads `auth.providers.{auth_provider}.model`, and `buildCredentials()` overrides `auth_provider` at runtime when the OAuth client has its own `provider`. The two custom grants do not use the factory: they read `auth.providers.users.model` directly.
+Resolvers get the user model from the `AuthModelFactory` contract, which applications can rebind. It reads `auth.providers.{auth_provider}.model`, and `buildCredentials()` overrides `auth_provider` at runtime when the OAuth client has its own `provider`. The two custom grants do not use the factory: they read the model of the OAuth client's `provider`, or of `users` when it has none.
 
 `login` finds the user with the model's `findForPassport()` if it exists, otherwise by the `username` config column.
 
