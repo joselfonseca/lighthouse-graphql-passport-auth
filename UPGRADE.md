@@ -1,5 +1,15 @@
 # Upgrade Guide
 
+## Upgrading To 12.0 From 11.x
+
+### Minimum Versions
+
+The following minimum versions have been raised:
+
+- Laravel 12, because Laravel 11 no longer receives security fixes
+- Passport 13.7.1 and Lighthouse 6.78.2, because older versions have known
+  vulnerabilities
+
 ## Upgrading To 11.0 From 10.x
 
 Version 11 exists to support Laravel Passport 13. Passport 13 changes a number
@@ -12,7 +22,7 @@ GraphQL schema is unchanged, and so are the errors the mutations return.
 The following minimum versions have been raised:
 
 - PHP 8.2
-- Laravel 12 or 13
+- Laravel 11.35, 12 or 13
 - Passport 13
 - Lighthouse 6
 

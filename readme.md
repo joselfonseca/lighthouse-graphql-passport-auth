@@ -1,4 +1,4 @@
-Lighthouse GraphQL Passport Auth (Laravel ^12.0|^13.0 / Passport ^13.0 / Lighthouse ^6.0)
+Lighthouse GraphQL Passport Auth (Laravel ^12.0|^13.0 / Passport ^13.7.1 / Lighthouse ^6.78.2)
 ===============================================
 
 [![Total Downloads](https://poser.pugx.org/joselfonseca/lighthouse-graphql-passport-auth/downloads.svg)](https://packagist.org/packages/joselfonseca/lighthouse-graphql-passport-auth)
@@ -17,8 +17,8 @@ Find the detailed documentation in [the documentation site](https://lighthouse-p
 
 ## Upgrading
 
-Version 11 requires Laravel Passport 13. See [UPGRADE](UPGRADE.md) for what
-changes in an application upgrading from version 10.
+See [UPGRADE](UPGRADE.md) for what changes in an application upgrading from an
+earlier version.
 
 ## Change log
 
