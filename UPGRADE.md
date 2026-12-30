@@ -12,7 +12,7 @@ GraphQL schema is unchanged, and so are the errors the mutations return.
 The following minimum versions have been raised:
 
 - PHP 8.2
-- Laravel 11.35, 12 or 13
+- Laravel 12 or 13
 - Passport 13
 - Lighthouse 6
 
