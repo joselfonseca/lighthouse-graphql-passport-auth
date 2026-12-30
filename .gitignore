@@ -5,3 +5,6 @@ composer.lock
 /build/
 .idea/*
 /.phpunit.result.cache
+/docs/node_modules
+/docs/.vitepress/cache
+/docs/.vitepress/dist
